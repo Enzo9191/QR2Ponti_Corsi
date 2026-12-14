@@ -1,45 +1,45 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-11-15T15:44:31+00:00",
+ "generatedAt": "2026-12-14T20:50:12+00:00",
  "status": {
   "ok": true,
   "code": null,
   "message": null,
   "since": null,
-  "checkedAt": "2026-11-15T15:44:31+00:00"
+  "checkedAt": "2026-12-14T20:50:12+00:00"
  },
- "revision": "Planning rev. 09/11/2026",
+ "revision": "Planning rev. 14/12/2026",
  "site": "https://www.duepontisportingclub.it/#corsi",
  "source": {
-  "pdfUrl": "https://www.duepontisportingclub.it/wp-content/uploads/2026/11/PLANNING-GENERALE.pdf",
-  "pdfSha256": "a7d0c4f0e104d8cab5254eace99ce50b9dad1e43fd6e903b86654904741ee932"
+  "pdfUrl": "https://www.duepontisportingclub.it/wp-content/uploads/2026/12/PLANNING-GENERALE.pdf",
+  "pdfSha256": "bc04576559e66503a731575bab64ac1c77b02fb3a456f0d5ffcbafe8cda4c53d"
  },
- "planningPdf": "https://www.duepontisportingclub.it/wp-content/uploads/2026/11/PLANNING-GENERALE.pdf",
+ "planningPdf": "https://www.duepontisportingclub.it/wp-content/uploads/2026/12/PLANNING-GENERALE.pdf",
  "cassianticaPdf": "https://www.duepontisportingclub.it/wp-content/uploads/2026/10/Corsi-del-Cassiantica.pdf",
  "posters": [
   {
    "label": "Group Cycling · Sala Pesi · Acquafitness",
-   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/11/Group.png"
+   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/12/GROUP-CYCLE-SALA-PESI-ACQUA-FIT.jpeg"
   },
   {
    "label": "Nuoto",
-   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/10/Nuoto.png"
+   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/12/NUOTO-LIBERO-VASCA.jpeg"
   },
   {
    "label": "Corsi Fitness (1/3)",
-   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/11/fitness1.png"
+   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/12/CORSI-FITNESS-1.jpeg"
   },
   {
    "label": "Corsi Fitness (2/3)",
-   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/11/fitness2.png"
+   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/12/CORSI-FITNESS-2.jpeg"
   },
   {
    "label": "Corsi Fitness (3/3)",
-   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/10/Fitness_3.png"
+   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/12/CORSI-FITNESS-3.jpeg"
   },
   {
    "label": "Pilates Reformer",
-   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/11/Pilates.png"
+   "url": "https://www.duepontisportingclub.it/wp-content/uploads/2026/12/PILATES.jpeg"
   }
  ],
  "categories": [
@@ -815,18 +815,6 @@
    "d": 1,
    "s": "19:00",
    "e": null,
-   "n": "Boot Camp",
-   "t": "Antonio C.",
-   "c": "fitness",
-   "r": "Campo calcio a 5",
-   "i": "A",
-   "x": null,
-   "b": false
-  },
-  {
-   "d": 1,
-   "s": "19:00",
-   "e": null,
    "n": "Functional Pilates",
    "t": "Federica G.",
    "c": "fitness",
@@ -1120,7 +1108,7 @@
    "c": "nuoto_libero",
    "r": "Vasca grande",
    "i": null,
-   "x": "2 corsie",
+   "x": "4 corsie",
    "b": false
   },
   {
@@ -1198,13 +1186,13 @@
   {
    "d": 2,
    "s": "14:00",
-   "e": "15:45",
+   "e": "16:30",
    "n": "Nuoto libero",
    "t": null,
    "c": "nuoto_libero",
    "r": "Vasca grande",
    "i": null,
-   "x": "4 corsie",
+   "x": "3 corsie",
    "b": false
   },
   {
@@ -1464,7 +1452,7 @@
    "s": "19:00",
    "e": null,
    "n": "TRX",
-   "t": "Antonio C.",
+   "t": "Antonio",
    "c": "fitness",
    "r": "Sala Rainbow",
    "i": "A",
@@ -2147,18 +2135,6 @@
    "d": 3,
    "s": "19:00",
    "e": null,
-   "n": "Boot Camp",
-   "t": "Antonio C.",
-   "c": "fitness",
-   "r": "Campo calcio a 5",
-   "i": "A",
-   "x": null,
-   "b": false
-  },
-  {
-   "d": 3,
-   "s": "19:00",
-   "e": null,
    "n": "Functional Pilates",
    "t": "Federica G.",
    "c": "fitness",
@@ -2464,7 +2440,7 @@
    "c": "nuoto_libero",
    "r": "Vasca grande",
    "i": null,
-   "x": "2 corsie",
+   "x": "4 corsie",
    "b": false
   },
   {
@@ -2542,13 +2518,13 @@
   {
    "d": 4,
    "s": "14:00",
-   "e": "15:45",
+   "e": "16:30",
    "n": "Nuoto libero",
    "t": null,
    "c": "nuoto_libero",
    "r": "Vasca grande",
    "i": null,
-   "x": "4 corsie",
+   "x": "3 corsie",
    "b": false
   },
   {
@@ -2784,7 +2760,7 @@
    "s": "19:00",
    "e": null,
    "n": "TRX",
-   "t": "Antonio C.",
+   "t": "Antonio",
    "c": "fitness",
    "r": "Sala Rainbow",
    "i": "A",
@@ -2846,8 +2822,20 @@
    "n": "Kick Boxing Fit",
    "t": "Massimo C.",
    "c": "fitness",
-   "r": "Sala Rainbow",
+   "r": "Sala Star",
    "i": "A",
+   "x": null,
+   "b": false
+  },
+  {
+   "d": 4,
+   "s": "20:15",
+   "e": null,
+   "n": "Yoga",
+   "t": "Anna C",
+   "c": "fitness",
+   "r": "Sala Rainbow",
+   "i": "B",
    "x": null,
    "b": false
   },
@@ -3333,18 +3321,6 @@
   },
   {
    "d": 5,
-   "s": "17:10",
-   "e": "18:00",
-   "n": "Sculpt Pilates",
-   "t": "Federica G.",
-   "c": "reformer",
-   "r": "Studio Pilates (terrazza)",
-   "i": null,
-   "x": "Prenotazione obbligatoria · max 9 persone",
-   "b": true
-  },
-  {
-   "d": 5,
    "s": "17:30",
    "e": "20:30",
    "n": "Trainer in sala pesi",
@@ -3414,18 +3390,6 @@
    "i": null,
    "x": null,
    "b": false
-  },
-  {
-   "d": 5,
-   "s": "19:00",
-   "e": null,
-   "n": "Group Cycling",
-   "t": "Sara T.",
-   "c": "cycling",
-   "r": "Palestra outdoor",
-   "i": null,
-   "x": "Prenotare in segreteria il giorno prima",
-   "b": true
   },
   {
    "d": 5,
@@ -3513,8 +3477,8 @@
   },
   {
    "d": 6,
-   "s": "09:00",
-   "e": "09:50",
+   "s": "08:30",
+   "e": "10:00",
    "n": "Nuoto libero",
    "t": null,
    "c": "nuoto_libero",
@@ -3573,18 +3537,6 @@
   },
   {
    "d": 6,
-   "s": "09:50",
-   "e": "13:00",
-   "n": "Nuoto libero",
-   "t": null,
-   "c": "nuoto_libero",
-   "r": "Vasca grande",
-   "i": null,
-   "x": "1 corsia",
-   "b": false
-  },
-  {
-   "d": 6,
    "s": "10:00",
    "e": null,
    "n": "Group Cycling",
@@ -3594,6 +3546,18 @@
    "i": null,
    "x": "Prenotare in segreteria il giorno prima",
    "b": true
+  },
+  {
+   "d": 6,
+   "s": "10:00",
+   "e": "12:30",
+   "n": "Nuoto libero",
+   "t": null,
+   "c": "nuoto_libero",
+   "r": "Vasca grande",
+   "i": null,
+   "x": "1 corsia",
+   "b": false
   },
   {
    "d": 6,
@@ -3717,6 +3681,18 @@
   },
   {
    "d": 6,
+   "s": "12:30",
+   "e": "17:00",
+   "n": "Nuoto libero",
+   "t": null,
+   "c": "nuoto_libero",
+   "r": "Vasca grande",
+   "i": null,
+   "x": "2 corsie",
+   "b": false
+  },
+  {
+   "d": 6,
    "s": "13:00",
    "e": "14:00",
    "n": "G.A.G.",
@@ -3737,18 +3713,6 @@
    "r": "Sala Star",
    "i": "B",
    "x": null,
-   "b": false
-  },
-  {
-   "d": 6,
-   "s": "13:00",
-   "e": "14:55",
-   "n": "Nuoto libero",
-   "t": null,
-   "c": "nuoto_libero",
-   "r": "Vasca grande",
-   "i": null,
-   "x": "2 corsie",
    "b": false
   },
   {
@@ -3820,7 +3784,7 @@
    "c": "nuoto_libero",
    "r": "Vasca grande",
    "i": null,
-   "x": "4 corsie",
+   "x": "3 corsie",
    "b": false
   },
   {
