@@ -1,7 +1,7 @@
 name: Aggiorna corsi
 
 # Ogni giorno legge il planning (PDF) dal sito del Due Ponti Sporting Club,
-# lo trasforma in corsi.json (nessuna AI: parsing deterministico) e lo pubblica su master.
+# lo trasforma in corsi.json e festivita.json (nessuna AI: parsing deterministico) e li pubblica su master.
 on:
   schedule:
     - cron: "17 4 * * *"      # ogni giorno alle 04:17 UTC
@@ -32,21 +32,41 @@ jobs:
         continue-on-error: true
         run: .venv/bin/python scripts/aggiorna_corsi.py
 
-      - name: Pubblica corsi.json se cambiato
+      - name: Pubblica corsi.json e festivita.json se cambiati
         run: |
-          if git diff --quiet -- corsi.json; then
-            echo "Nessuna modifica a corsi.json"
+          if [ -z "$(git status --porcelain -- corsi.json festivita.json)" ]; then
+            echo "Nessuna modifica a corsi.json / festivita.json"
             exit 0
           fi
-          MSG=$(python3 -c 'import json; d=json.load(open("corsi.json")); s=d["status"]; print("Corsi aggiornati: " + d.get("revision", "") if s["ok"] else "Corsi: errore " + s["code"])')
+          MSG=$(python3 - <<'PY'
+          import json, os, subprocess
+          changed = subprocess.run(["git", "status", "--porcelain", "--", "corsi.json", "festivita.json"],
+                                   capture_output=True, text=True).stdout
+          parts = []
+          if "corsi.json" in changed:
+              d = json.load(open("corsi.json")); s = d["status"]
+              parts.append("Corsi aggiornati: " + d.get("revision", "") if s["ok"] else "Corsi: errore " + s["code"])
+          if "festivita.json" in changed:
+              d = json.load(open("festivita.json")); s = d["status"]
+              parts.append("Festività " + "-".join(map(str, d.get("years", []))) if s["ok"] else "Festività: errore " + s["code"])
+          print(" · ".join(parts))
+          PY
+          )
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add corsi.json
+          git add corsi.json festivita.json
           git commit -m "$MSG"
           git push origin HEAD:master
 
       - name: Segnala errore di lettura
         if: steps.parse.outcome == 'failure'
         run: |
-          python3 -c 'import json; s=json.load(open("corsi.json"))["status"]; print("::error title=" + s["code"] + "::" + s["message"])'
+          python3 - <<'PY'
+          import json, os
+          for f in ("corsi.json", "festivita.json"):
+              if os.path.exists(f):
+                  s = json.load(open(f))["status"]
+                  if not s["ok"]:
+                      print("::error title=" + s["code"] + "::" + s["message"])
+          PY
           exit 1

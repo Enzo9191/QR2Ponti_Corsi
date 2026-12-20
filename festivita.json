@@ -1,0 +1,121 @@
+{
+ "schemaVersion": 1,
+ "generatedAt": "2026-12-20T11:55:15+00:00",
+ "status": {
+  "ok": true,
+  "code": null,
+  "message": null,
+  "since": null,
+  "checkedAt": "2026-12-20T11:55:15+00:00"
+ },
+ "revision": "Planning rev. 14/12/2026",
+ "scope": "club",
+ "note": "Giorni di chiusura del circolo: in queste date non si svolgono corsi.",
+ "source": {
+  "pdfUrl": "https://www.duepontisportingclub.it/wp-content/uploads/2026/12/PLANNING-GENERALE.pdf",
+  "pdfSha256": "bc04576559e66503a731575bab64ac1c77b02fb3a456f0d5ffcbafe8cda4c53d",
+  "text": "NATALE, 1° DELL'ANNO, SANTO STEFANO, PASQUA E FERRAGOSTO"
+ },
+ "rules": [
+  {
+   "id": "natale",
+   "name": "Natale",
+   "type": "fixed",
+   "month": 12,
+   "day": 25
+  },
+  {
+   "id": "santo_stefano",
+   "name": "Santo Stefano",
+   "type": "fixed",
+   "month": 12,
+   "day": 26
+  },
+  {
+   "id": "capodanno",
+   "name": "Capodanno",
+   "type": "fixed",
+   "month": 1,
+   "day": 1
+  },
+  {
+   "id": "pasqua",
+   "name": "Pasqua",
+   "type": "easter",
+   "easterOffset": 0
+  },
+  {
+   "id": "ferragosto",
+   "name": "Ferragosto",
+   "type": "fixed",
+   "month": 8,
+   "day": 15
+  }
+ ],
+ "years": [
+  2026,
+  2027
+ ],
+ "days": [
+  {
+   "date": "2026-01-01",
+   "weekday": 4,
+   "id": "capodanno",
+   "name": "Capodanno"
+  },
+  {
+   "date": "2026-04-05",
+   "weekday": 7,
+   "id": "pasqua",
+   "name": "Pasqua"
+  },
+  {
+   "date": "2026-08-15",
+   "weekday": 6,
+   "id": "ferragosto",
+   "name": "Ferragosto"
+  },
+  {
+   "date": "2026-12-25",
+   "weekday": 5,
+   "id": "natale",
+   "name": "Natale"
+  },
+  {
+   "date": "2026-12-26",
+   "weekday": 6,
+   "id": "santo_stefano",
+   "name": "Santo Stefano"
+  },
+  {
+   "date": "2027-01-01",
+   "weekday": 5,
+   "id": "capodanno",
+   "name": "Capodanno"
+  },
+  {
+   "date": "2027-03-28",
+   "weekday": 7,
+   "id": "pasqua",
+   "name": "Pasqua"
+  },
+  {
+   "date": "2027-08-15",
+   "weekday": 7,
+   "id": "ferragosto",
+   "name": "Ferragosto"
+  },
+  {
+   "date": "2027-12-25",
+   "weekday": 6,
+   "id": "natale",
+   "name": "Natale"
+  },
+  {
+   "date": "2027-12-26",
+   "weekday": 7,
+   "id": "santo_stefano",
+   "name": "Santo Stefano"
+  }
+ ]
+}

@@ -14,7 +14,11 @@ Esito:
                                         status.ok = false con un codice parlante,
                                         leggibile da chi usa corsi.json (exit 1).
 
+Dalla stessa frase del PDF ("CHIUSURA SOLO IN OCCASIONE DELLE FESTIVITA' : ...") scrive anche
+festivita.json: i giorni di chiusura del circolo (niente corsi) per l'anno corrente e il successivo.
+
 Uso: python scripts/aggiorna_corsi.py [--pdf file.pdf] [--force] [--out corsi.json]
+                                      [--holidays-out festivita.json]
 """
 from __future__ import annotations
 
@@ -882,6 +886,237 @@ def validate(lessons: list[dict], previous: list[dict] | None) -> None:
                              f"Lette {len(lessons)} lezioni contro {len(previous)} della versione precedente.")
 
 
+# ============================================================================ festività
+
+HOLIDAYS_SCHEMA_VERSION = 1
+DEFAULT_HOLIDAYS_OUT = os.path.join(ROOT, "festivita.json")
+CLOSURE_RE = re.compile(r"CHIUSUR\w*.*?FESTIVIT\w*'?\s*:?\s*(.+)$", re.IGNORECASE)
+
+# Festività riconosciute nella frase del PDF: (regex, id, nome, tipo, mese|offset, giorno)
+#   tipo "fixed"  -> data fissa (mese, giorno)
+#   tipo "easter" -> giorni di distanza dalla domenica di Pasqua
+HOLIDAY_PATTERNS = [
+    (r"VIGILIA\s+DI\s+NATALE|\b24\s*DICEMBRE", "vigilia_natale", "Vigilia di Natale", "fixed", 12, 24),
+    (r"NATALE|\b25\s*DICEMBRE", "natale", "Natale", "fixed", 12, 25),
+    (r"SANTO\s+STEFANO|\b26\s*DICEMBRE", "santo_stefano", "Santo Stefano", "fixed", 12, 26),
+    (r"SAN\s+SILVESTRO|\b31\s*DICEMBRE", "san_silvestro", "San Silvestro", "fixed", 12, 31),
+    (r"\b(1|PRIMO)\s*°?\s*(DELL\W?\s*ANNO|GENNAIO)|CAPODANNO", "capodanno", "Capodanno", "fixed", 1, 1),
+    (r"EPIFANIA|BEFANA|\b6\s*GENNAIO", "epifania", "Epifania", "fixed", 1, 6),
+    (r"PASQUETTA|LUNED.\W?\s+DELL\W?\s*ANGELO", "pasquetta", "Pasquetta", "easter", 1, None),
+    (r"PASQUA", "pasqua", "Pasqua", "easter", 0, None),
+    (r"LIBERAZIONE|\b25\s*APRILE", "liberazione", "Festa della Liberazione", "fixed", 4, 25),
+    (r"FESTA\s+DEL\s+LAVORO|\b(1|PRIMO)\s*°?\s*MAGGIO", "lavoro", "Festa del Lavoro", "fixed", 5, 1),
+    (r"FESTA\s+DELLA\s+REPUBBLICA|\b2\s*GIUGNO", "repubblica", "Festa della Repubblica", "fixed", 6, 2),
+    (r"S(AN|S\.?)\s*PIETRO\s+E\s+PAOLO|\b29\s*GIUGNO", "santi_pietro_paolo", "Santi Pietro e Paolo", "fixed", 6, 29),
+    (r"FERRAGOSTO|\b15\s*AGOSTO", "ferragosto", "Ferragosto", "fixed", 8, 15),
+    (r"OGNISSANTI|TUTTI\s+I\s+SANTI|\b(1|PRIMO)\s*°?\s*NOVEMBRE", "ognissanti", "Ognissanti", "fixed", 11, 1),
+    (r"IMMACOLATA|\b8\s*DICEMBRE", "immacolata", "Immacolata Concezione", "fixed", 12, 8),
+]
+
+
+def closure_sentence(pages: list[PageData]) -> str | None:
+    """Frase 'CHIUSURA SOLO IN OCCASIONE DELLE FESTIVITA' : ...' (di solito a pagina 1).
+    Se l'elenco va a capo (riga che finisce con ',' o ' E') unisce la riga successiva."""
+    for p in pages:
+        lines: list[tuple[float, list[Word]]] = []
+        for w in sorted(p.words, key=lambda w: (round(w.top), w.x0)):
+            if lines and abs(lines[-1][0] - w.top) < 2:
+                lines[-1][1].append(w)
+            else:
+                lines.append((w.top, [w]))
+        texts = [" ".join(w.text for w in ws) for _, ws in lines]
+        for i, t in enumerate(texts):
+            m = CLOSURE_RE.search(t)
+            if not m:
+                continue
+            rest = m.group(1).strip()
+            j = i + 1
+            while re.search(r"(,|\bE)\s*$", rest, re.IGNORECASE) and j < len(texts):
+                rest = f"{rest} {texts[j].strip()}"
+                j += 1
+            return rest
+    return None
+
+
+def parse_closure_rules(text: str) -> list[dict]:
+    """Trasforma 'NATALE, 1° DELL'ANNO, SANTO STEFANO, PASQUA E FERRAGOSTO' in regole.
+    Ogni parte del testo deve essere riconosciuta: un nome sconosciuto è un errore, non
+    viene ignorato (l'app altrimenti considererebbe aperto un giorno di chiusura)."""
+    rest = text.upper().replace("’", "'")
+    rules: list[dict] = []
+    for rx, hid, name, kind, a, b in HOLIDAY_PATTERNS:
+        if re.search(rx, rest):
+            rest = re.sub(rx, " ", rest)
+            rule = {"id": hid, "name": name, "type": kind}
+            if kind == "fixed":
+                rule.update(month=a, day=b)
+            else:
+                rule["easterOffset"] = a
+            rules.append(rule)
+    # date esplicite tipo 24/12 o 24/12/2026
+    for m in re.finditer(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b", rest):
+        d, mo, y = int(m.group(1)), int(m.group(2)), m.group(3)
+        try:
+            dt.date(int(y) if y else 2000, mo, d)
+        except ValueError:
+            raise CorsiError("FEST-E03-DATA-NON-VALIDA", f"Data di chiusura non valida: {m.group(0)!r}.")
+        rule = {"id": f"data_{mo:02d}_{d:02d}" + (f"_{y}" if y else ""), "name": f"Chiusura {m.group(0)}",
+                "type": "date" if y else "fixed", "month": mo, "day": d}
+        if y:
+            rule["year"] = int(y)
+        rules.append(rule)
+    rest = re.sub(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b", " ", rest)
+    rest = re.sub(r"\b(E|ED|IL|LA|LO|DI|DEL|DELLA|GIORNO|GIORNI)\b|[,;.:'°\-]", " ", rest)
+    if rest.strip():
+        unknown = re.sub(r"\s+", " ", rest).strip()
+        code = re.sub(r"[^A-Z0-9]+", "-", unknown).strip("-")[:40]
+        raise CorsiError(f"FEST-E02-FESTIVITA-SCONOSCIUTA-{code}",
+                         f"Nella frase delle chiusure c'è una festività non riconosciuta: {unknown!r} "
+                         f"(testo completo: {text!r}). Va aggiunta a HOLIDAY_PATTERNS.")
+    if not rules:
+        raise CorsiError("FEST-E05-NESSUNA-FESTIVITA", f"Nessuna festività riconosciuta in {text!r}.")
+    return rules
+
+
+def easter(year: int) -> dt.date:
+    """Domenica di Pasqua (calendario gregoriano, algoritmo di Meeus/Jones/Butcher)."""
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = (h + l - 7 * m + 114) % 31 + 1
+    return dt.date(year, month, day)
+
+
+def holiday_days(rules: list[dict], years: list[int]) -> list[dict]:
+    days = []
+    for y in years:
+        for r in rules:
+            if r["type"] == "easter":
+                d = easter(y) + dt.timedelta(days=r["easterOffset"])
+            elif r["type"] == "date":
+                if r["year"] != y:
+                    continue
+                d = dt.date(r["year"], r["month"], r["day"])
+            else:
+                try:
+                    d = dt.date(y, r["month"], r["day"])
+                except ValueError:      # es. 29/02 in anno non bisestile
+                    continue
+            days.append({"date": d.isoformat(), "weekday": d.isoweekday(), "id": r["id"], "name": r["name"]})
+    days.sort(key=lambda x: (x["date"], x["id"]))
+    return days
+
+
+def holiday_years() -> list[int]:
+    """Anno corrente e successivo (ora di Roma), così a fine dicembre l'app conosce già gennaio."""
+    try:
+        from zoneinfo import ZoneInfo
+        today = dt.datetime.now(ZoneInfo("Europe/Rome")).date()
+    except Exception:  # noqa: BLE001
+        today = dt.date.today()
+    return [today.year, today.year + 1]
+
+
+def revision_of(pages: list[PageData]) -> str:
+    revs = []
+    for p in pages[:6]:
+        for r in p.revisions:
+            try:
+                revs.append(dt.datetime.strptime(r, "%d/%m/%Y").date())
+            except ValueError:
+                pass
+    return f"Planning rev. {max(revs):%d/%m/%Y}" if revs else "Planning Due Ponti SC"
+
+
+def _same(a: dict | None, b: dict) -> bool:
+    """Confronto che ignora i timestamp, per non fare commit inutili."""
+    def strip(d):
+        d = {k: v for k, v in (d or {}).items() if k != "generatedAt"}
+        d["status"] = {k: v for k, v in (d.get("status") or {}).items() if k != "checkedAt"}
+        return d
+    return a is not None and strip(a) == strip(b)
+
+
+def update_holidays(out: str, pdf_bytes: bytes | None, sha: str | None, pdf_url: str | None,
+                    force: bool) -> int:
+    """Scrive festivita.json. Viene chiamata a ogni esecuzione: anche con planning invariato
+    ricalcola le date, così al cambio d'anno compaiono quelle dell'anno nuovo."""
+    previous = None
+    if os.path.exists(out):
+        with open(out, encoding="utf-8") as f:
+            previous = json.load(f)
+    years = holiday_years()
+    prev_ok = bool(previous and previous.get("status", {}).get("ok"))
+    prev_sha = (previous or {}).get("source", {}).get("pdfSha256")
+
+    # Planning invariato (o PDF non disponibile): solo ricalcolo delle date dalle regole note
+    if previous and previous.get("rules") and (pdf_bytes is None or (prev_ok and prev_sha == sha and not force)):
+        data = dict(previous)
+        data["years"] = years
+        data["days"] = holiday_days(previous["rules"], years)
+        if not _same(previous, data):
+            data["generatedAt"] = now_iso()
+            write(out, data)
+            print(f"Festività: date ricalcolate per {years}.")
+        return 0 if prev_ok or pdf_bytes is None else 1
+    if pdf_bytes is None:
+        return 0
+
+    data = dict(previous) if previous else {}
+    try:
+        pages = load_pages(pdf_bytes)
+        text = closure_sentence(pages)
+        if not text:
+            raise CorsiError("FEST-E01-FRASE-CHIUSURE-NON-TROVATA",
+                             "Nel PDF non trovo più la frase 'CHIUSURA SOLO IN OCCASIONE DELLE FESTIVITA' : ...'.")
+        rules = parse_closure_rules(text)
+        data = {
+            "schemaVersion": HOLIDAYS_SCHEMA_VERSION,
+            "generatedAt": now_iso(),
+            "status": {"ok": True, "code": None, "message": None, "since": None, "checkedAt": now_iso()},
+            "revision": revision_of(pages),
+            "scope": "club",
+            "note": "Giorni di chiusura del circolo: in queste date non si svolgono corsi.",
+            "source": {"pdfUrl": pdf_url, "pdfSha256": sha, "text": text},
+            "rules": rules,
+            "years": years,
+            "days": holiday_days(rules, years),
+        }
+        if not _same(previous, data):
+            write(out, data)
+        print(f"Festività OK: {', '.join(r['name'] for r in rules)}")
+        return 0
+    except CorsiError as e:
+        code, message = e.code, e.message
+        if code.startswith("CORSI-"):
+            code = "FEST-" + code[len("CORSI-"):]
+    except Exception as e:  # noqa: BLE001
+        code, message = "FEST-E99-ERRORE-IMPREVISTO", f"{type(e).__name__}: {e}"
+
+    # Errore: si mantengono le ultime regole valide (con date aggiornate) e si segnala in status
+    prev_status = data.get("status") or {}
+    data["schemaVersion"] = HOLIDAYS_SCHEMA_VERSION
+    data["status"] = {
+        "ok": False, "code": code, "message": message,
+        "since": prev_status.get("since") if prev_status.get("code") == code else now_iso(),
+        "checkedAt": now_iso(),
+    }
+    data.setdefault("rules", [])
+    data["years"] = years
+    data["days"] = holiday_days(data["rules"], years)
+    if not _same(previous, data):
+        data["generatedAt"] = now_iso()
+        write(out, data)
+    print(f"ERRORE {code}: {message}", file=sys.stderr)
+    return 1
+
+
 # ============================================================================ main
 
 def parse_pdf(pdf_bytes: bytes) -> tuple[list[dict], dict[str, str], dict[str, str], str]:
@@ -914,14 +1149,7 @@ def parse_pdf(pdf_bytes: bytes) -> tuple[list[dict], dict[str, str], dict[str, s
     info["club"] = ("Orari circolo: Lun–Ven 06:30–22:30 · Weekend 06:30–19:30\n"
                     "Aperto 360 giorni l'anno (chiuso Natale, 1° gennaio, Santo Stefano, Pasqua e Ferragosto)")
 
-    revs = []
-    for p in pages[:6]:
-        for r in p.revisions:
-            try:
-                revs.append(dt.datetime.strptime(r, "%d/%m/%Y").date())
-            except ValueError:
-                pass
-    revision = f"Planning rev. {max(revs):%d/%m/%Y}" if revs else "Planning Due Ponti SC"
+    revision = revision_of(pages)
     lessons.sort(key=lambda l: (l["d"], l["s"], l["c"], l["n"]))
     return lessons, parse_descriptions(pages), info, revision
 
@@ -935,7 +1163,16 @@ def main() -> int:
     ap.add_argument("--pdf", help="usa un PDF locale invece di scaricarlo (test)")
     ap.add_argument("--force", action="store_true", help="rielabora anche se il PDF non è cambiato")
     ap.add_argument("--out", default=DEFAULT_OUT)
+    ap.add_argument("--holidays-out", default=DEFAULT_HOLIDAYS_OUT)
     args = ap.parse_args()
+
+    got: dict = {}          # PDF scaricato, riusato per le festività
+    rc = update_corsi(args, got)
+    rc_h = update_holidays(args.holidays_out, got.get("bytes"), got.get("sha"), got.get("url"), args.force)
+    return rc or rc_h
+
+
+def update_corsi(args, got: dict) -> int:
 
     previous = None
     if os.path.exists(args.out):
@@ -955,6 +1192,7 @@ def main() -> int:
             except Exception as e:
                 raise CorsiError("CORSI-E03-DOWNLOAD-PDF-FALLITO", f"Download di {site['pdfUrl']} fallito: {e}")
         sha = hashlib.sha256(pdf_bytes).hexdigest()
+        got.update(bytes=pdf_bytes, sha=sha, url=site["pdfUrl"])
 
         prev_ok = bool(previous and previous.get("status", {}).get("ok"))
         prev_sha = (previous or {}).get("source", {}).get("pdfSha256")
